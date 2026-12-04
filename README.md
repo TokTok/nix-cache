@@ -22,9 +22,10 @@ In GitHub Actions, `cachix/cachix-action` with `name: toktok` does the same.
 
 Each directory has a `default.nix` naming what to build for one project:
 
-- `hatter`: Hatter's (like Haskell Flutter) CI and the APK its macOS job
-  builds.
+- `hatter`: the Android cross GHCs for Hatter (like Haskell Flutter), which
+  take hours to build. Hatter's own CI caches the rest.
 
-To cache a newer revision, change it in that `default.nix`. To cache another
+Each directory follows a branch of its project. The daily run builds the
+packages on that branch and moves a pin for every output. To cache another
 project, add a directory and add it to the matrix in
 `.github/workflows/cache.yml`.

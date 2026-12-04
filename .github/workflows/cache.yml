@@ -6,7 +6,7 @@ on:
   pull_request:
     branches: [master]
   schedule:
-    - cron: "17 3 * * 1"
+    - cron: "17 3 * * *"
   workflow_dispatch:
 
 # Cancel old PR builds when pushing new commits.
@@ -32,3 +32,13 @@ jobs:
           name: toktok
           authToken: "${{ secrets.CACHIX_AUTH_TOKEN }}"
       - run: nix-build --keep-going --no-out-link --max-jobs 1 ${{ matrix.dir }}
+      - name: Pin every output
+        if: github.event_name != 'pull_request'
+        shell: bash
+        run: |
+          nix-instantiate --eval --strict --json -E "import ./pins.nix ./${{ matrix.dir }}" |
+            jq -r '.[] | "\(.name) \(.path)"' |
+            while read -r name path; do
+              cachix push toktok "$path"
+              cachix pin toktok "$name" "$path" --keep-revisions 1
+            done

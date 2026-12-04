@@ -1,11 +1,11 @@
+# Android cross GHCs for Hatter. A cold build takes hours, too long for
+# Hatter's CI. We follow the dev branch, and the daily run builds any new GHC.
 let
-  hatter = builtins.fetchTarball {
-    url = "https://github.com/iphydf/hatter/archive/7de711536a06549402b17a2d22d2f40b14fc26f2.tar.gz";
-    sha256 = "1ykchpx9v3manaarnc5ggf07kh0rjm42gakb4iirs7kw0w7whlax";
-  };
-  ci = import "${hatter}/nix/ci.nix" { };
+  hatter = builtins.fetchTarball "https://github.com/iphydf/hatter/archive/refs/heads/dev.tar.gz";
+  sources = import "${hatter}/npins";
+  ghc = androidArch: (import "${hatter}/nix/lib.nix" { inherit sources androidArch; }).ghc;
 in
 {
-  inherit (ci) all-builds emulator-all emulator-armv7a;
-  apk = import "${hatter}/nix/apk.nix" { };
+  android-ghc-aarch64 = ghc "aarch64";
+  android-ghc-armv7a = ghc "armv7a";
 }
